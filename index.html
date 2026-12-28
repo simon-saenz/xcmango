@@ -107,7 +107,7 @@ body.empty{--bar:0px}.empty #left,.empty #player,.empty #barbox,.empty #card,.em
 </div>
 <div class="box pop" id="p-keys" hidden><div><h2>Keyboard shortcuts</h2><dl class="keys"><dt><kbd>Space</kbd></dt><dd>Play or pause</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Back or forward 10 seconds</dd><dt><kbd>Shift</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Back or forward 1 minute</dd><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Faster or slower</dd><dt><kbd>2</kbd><kbd>3</kbd></dt><dd>2D or 3D</dd><dt><kbd>A</kbd></dt><dd>Follow the pilot</dd><dt><kbd>T</kbd></dt><dd>Whole track or last minutes</dd><dt><kbd>S</kbd></dt><dd>Stats and compare</dd><dt><kbd>F</kbd></dt><dd>Full screen</dd><dt><kbd>?</kbd></dt><dd>This list</dd></dl></div></div>
 <div class="box pop" id="p-info" hidden><h2>Where the map comes from</h2><dl class="src">
-<dt>Satellite photo</dt><dd id="srcOpen" hidden><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2020), sharpened. It shows details down to about 10 m.</dd><dd id="srcPhoto"><a href="https://www.esri.com" target="_blank" rel="noopener">Powered by Esri</a>. Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Clouds are taken out by comparing with an older cloud-free picture. Where the photo is cloudy you see that softer 10 m picture: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2020).</dd>
+<dt>Satellite photo</dt><dd id="srcOpen" hidden><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024), sharpened. It shows details down to about 10 m.</dd><dd id="srcPhoto"><a href="https://www.esri.com" target="_blank" rel="noopener">Powered by Esri</a>. Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Clouds are taken out by comparing with an older cloud-free picture. Where the photo is cloudy you see that softer 10 m picture: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024).</dd>
 <dt>Clouds at that time</dt><dd>Real pictures from NOAA’s GOES weather satellites, through NASA GIBS. There is one every 10 minutes, 1 to 2 km sharp. In between, the app works out which way each patch of cloud moved and slides it along, so the motion between two pictures is an estimate. Small cumulus are too small to see. Americas only, 2D only.</dd>
 <dt>Terrain and contours</dt><dd><a href="https://mapterhorn.com" target="_blank" rel="noopener">Mapterhorn</a>, from Copernicus 30 m elevation and finer national surveys where there are some.</dd>
 <dt>Ground colors</dt><dd>ESA WorldCover 2021, 10 m, through Microsoft Planetary Computer.</dd>
@@ -519,7 +519,7 @@ function tileWorker() {
 
   /* ---------- satellite. The newest sharp photo, plus older photos of the same ground taken on other days.
      A 10 m cloud-free mosaic tells which photo is clear where, and sets one even colour for all of them. It only shows itself where every photo is cloudy. */
-  const EOX = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${z}/${y}/${x}.jpg`;
+  const EOX = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`;
   let HOMEPAGE = ''; // a worker made from a blob sends no referrer, and Esri checks it against the key
   let KEY = null; // null: photos and archive without a key (Simon's own copy). '': no Esri photos. Otherwise: his key, current photo only
   const PHOTO = (rel, z, x, y) => KEY ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false&token=${KEY}` : rel ? `https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${rel}/${z}/${y}/${x}` : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`;
@@ -536,7 +536,7 @@ function tileWorker() {
     return null;
   }
   async function calm(im) { // the mosaic is a bit too colourful, most of all on dry grass
-    const n = im.width, c = canvas(n, n), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close(); const id = g.getImageData(0, 0, n, n), d = id.data; for (let i = 0; i < d.length; i += 4) { const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, w = clamp((d[i] - d[i + 1]) / 40, 0, 1), k = .86 - .22 * w; d[i] = l + (d[i] - l) * k; d[i + 1] = l + (d[i + 1] - l) * k; d[i + 2] = l + (d[i + 2] - l) * k; } g.putImageData(id, 0, 0); c.close = () => {}; return c;
+    const n = im.width, c = canvas(n, n), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close(); const id = g.getImageData(0, 0, n, n), d = id.data; for (let i = 0; i < d.length; i += 4) { const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, w = clamp((d[i] - d[i + 1]) / 40, 0, 1), k = .86 - .34 * w; d[i] = l + (d[i] - l) * k; d[i + 1] = l + (d[i + 1] - l) * k; d[i + 2] = l + (d[i + 2] - l) * k; } g.putImageData(id, 0, 0); c.close = () => {}; return c;
   }
   async function mosaic(z, x, y, signal) { const up = Math.max(0, z - 14), f = 1 << up, im = await calm(await get(EOX(z - up, x >> up, y >> up), signal)), s = im.width / f; return [im, (x % f) * s, (y % f) * s, s, up]; }
   const thumbs = lru(420), thumb = (rel, z, x, y) => thumbs(rel + '/' + z + '/' + x + '/' + y, async () => { const p = rel === 'm' ? await mosaic(z, x, y) : await photo(rel, z, x, y); if (!p) return null; const d = small(p[0], p[1], p[2], p[3], N); p[0].close(); return d; });
@@ -554,26 +554,35 @@ function tileWorker() {
   function grow(m, r) { let src = m; for (let k = 0; k < r; k++) for (const a of [1, T]) { const o = new Float32Array(T * T); for (let i = 0; i < o.length; i++) { const p = src[i], q = i >= a ? src[i - a] : 0, s = i + a < o.length ? src[i + a] : 0; o[i] = p > q ? (p > s ? p : s) : q > s ? q : s; } src = o; } return src; }
   /* Where is this photo cloudy, or in cloud shadow, once its colours are matched to the mosaic?
      Cloud: the darkest colour channel jumps up, because cloud is white and ground is not. Shadow: much darker than the mosaic over a wide patch (steep dark slopes are not shadows). */
-  function judge(c, B) {
-    const n = T * T, [R, Q, U] = c, [r1, q1, u1] = B; let g = [.95, 1, .9], bad = null;
-    for (let pass = 0; pass < 3; pass++) {
-      let w = 0, s0 = 0, s1 = 0, s2 = 0, t0 = 0, t1 = 0, t2 = 0; for (let i = 0; i < n; i += 2) { const r = R[i], q = Q[i], u = U[i]; if (bad) { if (bad[i] > .2) continue; } else { const mx = Math.max(r, q, u), mn = Math.min(r, q, u), l = (r + q + u) / 3; if (l > 150 || l < 12 || (mx - mn) / (mx + 1) < .12) continue; } w++; s0 += r; s1 += q; s2 += u; t0 += r1[i]; t1 += q1[i]; t2 += u1[i]; }
-      if (w > n * .02) g = [t0 / s0, t1 / s1, t2 / s2].map((v) => clamp(v, .5, 2.2)); bad = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const r = R[i] * g[0], q = Q[i] * g[1], u = U[i] * g[2], mc = Math.min(r, q, u), mb = Math.min(r1[i], q1[i], u1[i]), mx = Math.max(r, q, u); bad[i] = stp(CLOUD[0], CLOUD[1], mc - mb) * stp(.44, .3, (mx - mc) / (mx + 1)); } // white, not just brighter: dry grass and bare soil keep some colour
-    }
-    const cl = m2(blur(bad, 1, 1)), lum = new Float32Array(n), ref = new Float32Array(n); for (let i = 0; i < n; i++) { lum[i] = R[i] * g[0] + Q[i] * g[1] + U[i] * g[2]; ref[i] = r1[i] + q1[i] + u1[i]; } const a = blur(lum, 2, 2), b = blur(ref, 2, 2), sh = new Float32Array(n); for (let i = 0; i < n; i++) sh[i] = SHADE * stp(.52, .3, a[i] / Math.max(30, b[i]));
+  const gains = lru(600), gain = (rel, z, x, y) => gains(rel + '/' + z + '/' + x + '/' + y, async () => {
+    const [p, m] = await Promise.all([thumb(rel, z, x, y), thumb('m', z, x, y)]); if (!p || !m) return null; const n = N * N; let g = [.95, 1, .9], w = 0;
+    for (let pass = 0; pass < 4; pass++) {
+      const s = [0, 0, 0], t = [0, 0, 0]; w = 0; for (let k = 0; k < n; k++) { const i = k * 4, r = p[i], q = p[i + 1], u = p[i + 2], mx = Math.max(r, q, u), mn = Math.min(r, q, u);
+        if (pass) { const a = r * g[0], b = q * g[1], c = u * g[2], mc = Math.min(a, b, c), mb = Math.min(m[i], m[i + 1], m[i + 2]), hi = Math.max(a, b, c); if (stp(CLOUD[0], CLOUD[1], mc - mb) * stp(.44, .3, (hi - mc) / (hi + 1)) > .2) continue; } else { const l = (r + q + u) / 3; if (l > 150 || l < 12 || (mx - mn) / (mx + 1) < .12) continue; }
+        w++; for (let c = 0; c < 3; c++) { s[c] += p[i + c]; t[c] += m[i + c]; } }
+      if (w > n * .02) g = [0, 1, 2].map((c) => clamp(t[c] / s[c], .5, 2.2)); }
+    return [...g, Math.max(.004, (w / n) ** 2)]; });
+  async function gainField(rel, z, x, y) {
+    const a = await Promise.all([-1, 0, 1].flatMap((j) => [-1, 0, 1].map((i) => gain(rel, z, x + i, y + j).catch(() => null)))), o = [0, 1, 2].map(() => new Float32Array(T * T));
+    for (let Y = 0; Y < T; Y++) { const v = (Y - M + .5) / N + .5, j = Math.floor(v), fy = v - j; for (let X = 0; X < T; X++) { const h = (X - M + .5) / N + .5, i = Math.floor(h), fx = h - i, k = Y * T + X; let W = 0, r = 0, q = 0, u = 0; for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) { const p = a[(j + b) * 3 + i + c]; if (!p) continue; const w = (b ? fy : 1 - fy) * (c ? fx : 1 - fx) * p[3]; W += w; r += w * p[0]; q += w * p[1]; u += w * p[2]; } if (W > 1e-9) { o[0][k] = r / W; o[1][k] = q / W; o[2][k] = u / W; } else { o[0][k] = .95; o[1][k] = 1; o[2][k] = .9; } } }
+    return o;
+  }
+  function judge(c, B, g) {
+    const n = T * T, [R, Q, U] = c, [r1, q1, u1] = B, bad = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const r = R[i] * g[0][i], q = Q[i] * g[1][i], u = U[i] * g[2][i], mc = Math.min(r, q, u), mb = Math.min(r1[i], q1[i], u1[i]), mx = Math.max(r, q, u); bad[i] = stp(CLOUD[0], CLOUD[1], mc - mb) * stp(.44, .3, (mx - mc) / (mx + 1)); } // white, not just brighter: dry grass and bare soil keep some colour
+    const cl = m2(blur(bad, 1, 1)), lum = new Float32Array(n), ref = new Float32Array(n); for (let i = 0; i < n; i++) { lum[i] = R[i] * g[0][i] + Q[i] * g[1][i] + U[i] * g[2][i]; ref[i] = r1[i] + q1[i] + u1[i]; } const a = blur(lum, 2, 2), b = blur(ref, 2, 2), sh = new Float32Array(n); for (let i = 0; i < n; i++) sh[i] = SHADE * stp(.52, .3, a[i] / Math.max(30, b[i]));
     const cg = blur(grow(cl, 2), 2, 1), sg = blur(sh, 1, 1); for (let i = 0; i < n; i++) cg[i] = Math.max(cg[i], sg[i]); cg.g = g; return cg;
   }
   const CLOUD = [22, 52], SHADE = .7, m2 = (m) => { for (let i = 0; i < m.length; i++) m[i] = stp(.2, .6, m[i]); return m; };
   const plans = lru(90);
   const plan = (z, x, y) => plans(z + '/' + x + '/' + y, async () => {
-    const [A, B] = await Promise.all([around(0, z, x, y), around('m', z, x, y)]); if (!A || !B) return null; const n = T * T, use = [{ rel: 0, c: A, bad: judge(A, B) }];
+    const [A, B, g0] = await Promise.all([around(0, z, x, y), around('m', z, x, y), gainField(0, z, x, y)]); if (!A || !B) return null; const n = T * T, use = [{ rel: 0, c: A, bad: judge(A, B, g0) }];
     const low = use[0].bad.slice(), open = () => { let k = 0; for (let i = 0; i < n; i++) if (low[i] > .3) k++; return k / n; };
-    for (const set of [FIRST, MORE]) if (open() > (set === FIRST ? .003 : .03)) for (const u of (await Promise.all(set.map(async (rel) => { const c = await around(rel, z, x, y); if (!c) return null; const bad = judge(c, B); for (const p of use) { let d = 0, k = 0; for (let i = 0; i < n; i += 5) { d += Math.abs(bad[i] - p.bad[i]); k++; } if (d / k < .035) return null; } return { rel, c, bad }; })))) if (u && !use.some((p) => { let d = 0, k = 0; for (let i = 0; i < n; i += 5) { d += Math.abs(u.bad[i] - p.bad[i]); k++; } return d / k < .035; })) { use.push(u); for (let i = 0; i < n; i++) if (u.bad[i] < low[i]) low[i] = u.bad[i]; }
+    for (const set of [FIRST, MORE]) if (open() > (set === FIRST ? .003 : .03)) for (const u of (await Promise.all(set.map(async (rel) => { const c = await around(rel, z, x, y); if (!c) return null; const bad = judge(c, B, await gainField(rel, z, x, y)); for (const p of use) { let d = 0, k = 0; for (let i = 0; i < n; i += 5) { d += Math.abs(bad[i] - p.bad[i]); k++; } if (d / k < .035) return null; } return { rel, c, bad }; })))) if (u && !use.some((p) => { let d = 0, k = 0; for (let i = 0; i < n; i += 5) { d += Math.abs(u.bad[i] - p.bad[i]); k++; } return d / k < .035; })) { use.push(u); for (let i = 0; i < n; i++) if (u.bad[i] < low[i]) low[i] = u.bad[i]; }
     const L = use.length, W = Array.from({ length: L + 1 }, () => new Float32Array(n)); for (let i = 0; i < n; i++) { let b = .72, w = L; for (let k = 0; k < L; k++) { const v = use[k].bad[i] + k * .05; if (v < b) { b = v; w = k; } } W[w][i] = 1; }
     const layers = [], sum = new Float32Array(n);
     for (let k = 0; k <= L; k++) { const w = blur(W[k], 2, 2); let mx = 0; for (let Y = M - 1; Y <= M + N; Y++) for (let X = M - 1; X <= M + N; X++) { const v = w[Y * T + X]; if (v > mx) mx = v; } if (mx < .01) continue; for (let i = 0; i < n; i++) sum[i] += w[i]; let G = null;
-      if (k < L) { const u = use[k], ok = new Float32Array(n); for (let i = 0; i < n; i++) ok[i] = Math.max(.0005, 1 - 1.6 * u.bad[i]); G = [0, 1, 2].map((q) => { const a = new Float32Array(n), b = new Float32Array(n); for (let i = 0; i < n; i++) { a[i] = ok[i] * B[q][i]; b[i] = ok[i] * u.c[q][i]; } const A = blur(a, 8, 3), D = blur(b, 8, 3); const h = u.bad.g[q]; for (let i = 0; i < n; i++) A[i] = h * Math.pow(clamp(A[i] / Math.max(1e-6, D[i]) / h, .4, 2.5), .6); return A; }); } layers.push({ rel: k < L ? use[k].rel : 'm', w, G }); }
+      if (k < L) { const u = use[k], ok = new Float32Array(n); for (let i = 0; i < n; i++) ok[i] = Math.max(.0005, 1 - 1.6 * u.bad[i]); G = [0, 1, 2].map((q) => { const a = new Float32Array(n), b = new Float32Array(n); for (let i = 0; i < n; i++) { a[i] = ok[i] * B[q][i]; b[i] = ok[i] * u.c[q][i]; } const A = blur(a, 8, 3), D = blur(b, 8, 3); const H = u.bad.g[q]; for (let i = 0; i < n; i++) { const h = H[i]; A[i] = h * Math.pow(clamp(A[i] / Math.max(1e-6, D[i]) / h, .4, 2.5), .6); } return A; }); } layers.push({ rel: k < L ? use[k].rel : 'm', w, G }); }
     let miss = 0; for (let Y = M; Y < M + N; Y++) for (let X = M; X < M + N; X++) miss += W[L][Y * T + X]; const dbg = self.DBG ? { use, B, W } : null;
     return { layers, cloudy: miss / N / N, dbg };
   });
@@ -964,7 +973,7 @@ function look() {
   moveSun(true); moveClouds();
   $$('[data-set]').forEach((b) => { const [q, x] = b.dataset.set.split(':'); b.setAttribute('aria-pressed', String(S[q]) === x); }); $$('[data-flip]').forEach((b) => b.setAttribute('aria-pressed', !!S[b.dataset.flip]));
   $('#ramp').dataset.k = S.colour; $('#ramp').hidden = S.colour === 'pilot'; const alt = S.colour === 'alt'; $('#rampA').textContent = alt ? tA(S.altLo) : tV(-3); $('#rampB').textContent = alt ? tA((S.altLo + S.altHi) / 2) : '0'; $('#rampC').textContent = alt ? tA(S.altHi) : tV(4);
-  document.body.classList.toggle('sat', sat); $('#credit span').textContent = sat ? (S.photos === false ? 'Sentinel-2 cloudless by EOX (Copernicus data 2020) · © OpenStreetMap' : 'Powered by Esri · Esri, Maxar, Earthstar Geographics, GIS User Community · EOX') : '© OpenStreetMap · Copernicus · ESA WorldCover'; trackBtns(); locks(); savePrefs(); shown = ''; dirty = true;
+  document.body.classList.toggle('sat', sat); $('#credit span').textContent = sat ? (S.photos === false ? 'Sentinel-2 cloudless by EOX (Copernicus data 2024) · © OpenStreetMap' : 'Powered by Esri · Esri, Maxar, Earthstar Geographics, GIS User Community · EOX') : '© OpenStreetMap · Copernicus · ESA WorldCover'; trackBtns(); locks(); savePrefs(); shown = ''; dirty = true;
 }
 function trackBtns() { $('#t-all').setAttribute('aria-pressed', S.whole); $('#t-last').setAttribute('aria-pressed', !S.whole); $('#minsRow').hidden = S.whole; $('#mins').value = S.mins; }
 
